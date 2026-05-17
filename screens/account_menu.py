@@ -1,8 +1,12 @@
 from lib.config import Config
-from utils.ui import Colors
+from utils.ui import Colors, clear
 from art import tprint
-from utils.ui import clear
 from time import sleep
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+
+console = Console()
 
 class AccountMenu:
     def __init__(self, db):
@@ -12,36 +16,44 @@ class AccountMenu:
     def show(self):
         clear()
         print(Colors.Ye)
-        tprint("Account Menu")
+        tprint("Account")
+
+        table = Table(show_header=False, box=None)
+        table.add_column("Number", style="bold cyan")
+        table.add_column("Option", style="bold white")
 
         if self.config.get_account_status() == "active" and self.config.get_token() is not None:
-            print(f"{Colors.Gr}Status: Logged In\n")
-            print(f"{Colors.Re}1. Logout")
-            print(f"{Colors.Gr}2. Back to Main Menu")
-            selector = input(f"{Colors.Ye}\n==> ")
+            console.print(Panel(f"[bold green]Status: Logged In[/]\n[bold cyan]Token:[/] {self.config.get_token()}", title="Account Info", border_style="green", expand=False))
+            table.add_row("[1]", "Logout")
+            table.add_row("[2]", "Back to Main Menu")
+            console.print(Panel(table, title="Account Menu", border_style="yellow", expand=False))
+            
+            selector = input("\n==> ")
             if selector == "1":
                 is_removed = self.config.remove_token()
                 if is_removed:
-                    print(f"{Colors.Gr}Logged out successfully!")
+                    console.print("[bold green]Logged out successfully![/]")
                 else:
-                    print(f"{Colors.Re}Failed to log out.")
+                    console.print("[bold red]Failed to log out.[/]")
                 sleep(1)
             else:
-                print(f"{Colors.Ye}Returning to Main Menu...")
+                console.print("[bold yellow]Returning to Main Menu...[/]")
                 sleep(1)
         else:
-            print(f"{Colors.Re}Status: Guest\n")
-            print(f"{Colors.Gr}1. Login")
-            print(f"{Colors.Re}2. Back to Main Menu")
-            select = input(f"{Colors.Ye}\n==> ")
+            console.print(Panel("[bold red]Status: Guest[/]", title="Account Info", border_style="red", expand=False))
+            table.add_row("[1]", "Login")
+            table.add_row("[2]", "Back to Main Menu")
+            console.print(Panel(table, title="Account Menu", border_style="yellow", expand=False))
+            
+            select = input("\n==> ")
             if select == "1":
                 token = input("Enter your token: ")
                 is_added = self.config.add_token(token)
                 if is_added:
-                    print(f"{Colors.Gr}Token added successfully!")
+                    console.print("[bold green]Token added successfully![/]")
                 else:
-                    print(f"{Colors.Re}Failed to add token.")
+                    console.print("[bold red]Failed to add token.[/]")
                 sleep(1)
             else:
-                print(f"{Colors.Ye}Returning to Main Menu...")
+                console.print("[bold yellow]Returning to Main Menu...[/]")
                 sleep(1)

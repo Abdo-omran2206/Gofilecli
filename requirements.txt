@@ -3,3 +3,4 @@ art>=5.9
 rich>=13.0
 pyperclip>=1.8
 python-dotenv>=1.0.0
+prompt-toolkit>=3.0.0
