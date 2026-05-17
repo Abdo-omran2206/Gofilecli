@@ -11,94 +11,220 @@
 
 ---
 
-## 📖 Overview
+## Features
 
-**GoFileCLI** brings the convenience of the GoFile file-sharing platform straight to your terminal. Whether you're uploading files as a guest or managing them through your GoFile account, this tool provides a fast, seamless, and visually appealing experience. 
+- 📤 Upload single files or entire folders to GoFile.io
+- 📊 Real-time upload progress bar with speed and ETA
+- 🗃️ Upload history stored in a local SQLite database
+- 📋 Copy download links to clipboard instantly
+- 🔑 API token management (set / remove / view)
+- ⚙️ Configurable auto-save and account status settings
+- 🖥️ Interactive TUI menu **and** scriptable CLI commands
 
-It features built-in upload history, clipboard integration, and a beautiful terminal UI powered by Python.
+---
 
-## ✨ Features
+## Project Structure
 
-- **📤 Fast File Uploads**: Upload individual files to the best available GoFile server instantly.
-- **📊 Premium Progress Bars**: Track your uploads with real-time speed, estimated time, and beautiful visual indicators.
-- **📁 Folder Uploads**: Upload entire folders at once — all files are grouped under a single GoFile directory (requires an API token).
-- **🗂️ Upload History**: Keep track of all your uploads using a local SQLite database. View details like file size, original path, and upload timestamps.
-- **🔐 Account Management**: Add your GoFile API token to upload files directly to your account folders.
-- **📋 Clipboard Integration**: Easily copy download links to your clipboard with a single keystroke.
-- **🎨 Beautiful UI**: Enjoy a rich terminal experience with ASCII art, colored text, and neatly formatted tables.
-
-## 🛠️ Project Structure
-
-```text
-GoFileCLI/
-├── main.py                # Main entry point of the CLI application
+```
+GoFile/
+├── main.py                  # Entry point — launches CLI or interactive GUI
+├── requirements.txt
+├── .env                     # Auto-created; stores API_TOKEN, ACCOUNT_STATUS, AUTO_SAVE
+│
+├── cli/
+│   ├── parser.py            # argparse definitions for all CLI subcommands
+│   └── commands.py          # Handler functions wired to each subcommand
+│
 ├── lib/
-│   ├── Gofile.py          # GoFile API wrapper and logic
-│   ├── config.py          # Configuration and token management
-│   └── db.py              # SQLite database management for history
+│   ├── Gofile.py            # GoFile API client (upload file / folder)
+│   ├── config.py            # .env read/write (token, status, auto-save)
+│   └── db.py                # SQLite history database
+│
 ├── screens/
-│   ├── account_menu.py    # Login/Logout and account management UI
-│   ├── history_menu.py    # Upload history table and file details UI
-│   ├── settings_menu.py   # Settings and history clearing UI
-│   └── upload_menu.py     # File and folder upload process UI
-├── utils/
-│   └── ui.py              # Helper functions for UI styling, clearing, and clipboard
-├── data/                  # Auto-generated directory for SQLite database
-├── .env                   # Local configuration and API token
-└── requirements.txt       # Python dependencies
+│   ├── upload_menu.py       # Interactive upload screen
+│   ├── history_menu.py      # Interactive history browser
+│   ├── account_menu.py      # Interactive login / logout screen
+│   └── settings_menu.py     # Interactive settings screen
+│
+└── utils/
+    └── ui.py                # Colors, clear(), copy_link(), format_size(),
+                             # ProgressFile, upload_progress_bar()
 ```
 
-## ⚙️ Prerequisites
+---
 
-- **Python 3.6+**
-- Required Python packages: `requests`, `art`, `rich`, `pyperclip`, `python-dotenv`
+## Installation
 
-## 🚀 Installation
+```bash
+git clone https://github.com/Abdo-omran2206/Gofilecli.git
+cd Gofilecli
+pip install -r requirements.txt
+```
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/Abdo-omran2206/Gofilecli.git
-   cd Gofilecli
-   ```
+**Dependencies:**
 
-2. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+| Package | Version |
+|---|---|
+| `requests` | >= 2.25.1 |
+| `art` | >= 5.9 |
+| `rich` | >= 13.0 |
+| `pyperclip` | >= 1.8 |
+| `python-dotenv` | >= 1.0.0 |
+| `prompt_toolkit` | (used by upload screen) |
 
-## 💻 Usage
+---
 
-Start the CLI by running the main Python script:
+## Usage
+
+### Interactive Mode
+
+Running without any subcommand launches the interactive TUI:
 
 ```bash
 python main.py
 ```
 
-You can also safely exit anytime by pressing `Ctrl+C`.
-
-### Navigation & Options
-
-Upon launching, you will interact with the following options:
-
-1. **Upload File**: Provide the local file path. Once uploaded, the download link is generated and can be automatically copied to your clipboard.
-2. **Upload Folder**: Provide a folder path to upload all files inside it as a single grouped directory on GoFile. Requires an API token — guest users will be prompted to add one first.
-3. **View History**: Access a list of all your previous uploads. Select a file ID to view its details, re-copy the download link, or delete it from history.
-4. **Account**: Login using your GoFile API token to switch from "Guest" to "Active" status, allowing your uploads to be linked to your account.
-5. **Settings**: Clear your local upload history database or manually toggle your account status.
-6. **Exit**: Safely close the application and release all resources.
-
-> **💡 Where to get your GoFile token?**  
-> Sign up at [gofile.io](https://gofile.io/), then go to your **Profile → API Token** to copy it.
-
-## 🗄️ Local Data
-
-GoFileCLI stores its data securely on your local machine:
-- **Database**: Upload logs are stored in an SQLite database at `data/gofilecli.db`.
-- **Configuration**: Your API token and account status are stored in `.env`.
+Menu options:
+1. **Upload File** — Enter a file/folder path with tab-completion
+2. **View History** — Browse past uploads in a Rich table, view details, copy links, delete entries
+3. **Account** — Login (set token) or Logout (remove token)
+4. **Settings** — Toggle auto-save, toggle account status, clear history
+5. **Exit**
 
 ---
 
-<div align="center">
-  <p>Made with ❤️ by <a href="https://github.com/Abdo-omran2206">Abdo-omran2206</a></p>
-  <p>If you find this tool useful, consider giving it a ⭐ on <a href="https://github.com/Abdo-omran2206/Gofilecli">GitHub</a>!</p>
-</div>
+### CLI Mode
+
+All commands follow the pattern:
+
+```bash
+python main.py <command> [options]
+```
+
+#### `version` — Show application version
+
+```bash
+python main.py version
+```
+
+---
+
+#### `upload` — Upload a file or folder
+
+```bash
+python main.py upload <FILE_PATH> [--no-save]
+```
+
+| Argument | Description |
+|---|---|
+| `FILE_PATH` | Path to a file **or** directory to upload |
+| `--no-save` | Skip saving the upload record to the local history database |
+
+**Examples:**
+```bash
+# Upload a file
+python main.py upload "C:\Users\Me\Documents\report.pdf"
+
+# Upload a folder (requires active account with API token)
+python main.py upload "C:\Users\Me\Projects\myapp"
+
+# Upload without saving to history
+python main.py upload "C:\Users\Me\photo.jpg" --no-save
+```
+
+> **Note:** Folder uploads require an **active** account status and a valid API token.
+
+---
+
+#### `history` — View or manage upload history
+
+```bash
+python main.py history [--show ID] [--delete ID] [--clear]
+```
+
+| Option | Description |
+|---|---|
+| *(no options)* | Open the interactive history browser |
+| `--show ID` | Print full details of the history entry with the given ID |
+| `--delete ID` | Delete the history entry with the given ID |
+| `--clear` | Delete **all** history entries |
+
+**Examples:**
+```bash
+python main.py history              # Interactive browser
+python main.py history --show 5     # Show details for entry #5
+python main.py history --delete 5   # Delete entry #5
+python main.py history --clear      # Wipe all history
+```
+
+---
+
+#### `token` — Manage your GoFile API token
+
+```bash
+python main.py token [--set API_TOKEN] [--remove]
+```
+
+| Option | Description |
+|---|---|
+| *(no options)* | Display the currently stored token |
+| `--set API_TOKEN` | Save a new API token and set account status to `active` |
+| `--remove` | Remove the stored token and set account status to `guest` |
+
+**Examples:**
+```bash
+python main.py token                        # Show current token
+python main.py token --set abc123xyz        # Set a new token
+python main.py token --remove              # Remove token / logout
+```
+
+---
+
+#### `config` — Manage configuration settings
+
+```bash
+python main.py config [--toggle-autosave] [--get-autosave]
+                      [--toggle-account-status] [--get-account-status]
+```
+
+| Option | Description |
+|---|---|
+| `--toggle-autosave` | Switch auto-save history between ON and OFF |
+| `--get-autosave` | Show current auto-save setting |
+| `--toggle-account-status` | Switch account status between `active` and `guest` |
+| `--get-account-status` | Show current account status |
+
+**Examples:**
+```bash
+python main.py config --get-autosave
+python main.py config --toggle-autosave
+python main.py config --get-account-status
+python main.py config --toggle-account-status
+```
+
+---
+
+## Configuration
+
+Settings are stored in a `.env` file (auto-created on first run):
+
+| Key | Default | Description |
+|---|---|---|
+| `API_TOKEN` | *(empty)* | Your GoFile API token |
+| `ACCOUNT_STATUS` | `guest` | `guest` or `active` |
+| `AUTO_SAVE` | `true` | Whether to save uploads to history automatically |
+
+---
+
+## How It Works
+
+1. **Server selection** — The client calls `GET /servers` to pick the best available GoFile server before each upload.
+2. **File upload** — Files are streamed via `multipart/form-data` POST with a live Rich progress bar showing bytes transferred, speed, and ETA.
+3. **Folder upload** — The first file in the folder is uploaded to create a GoFile folder; subsequent files are uploaded into the same folder using the returned `parentFolder` ID.
+4. **History** — On successful upload, metadata (file name, original path, GoFile folder ID, download link, size, MIME type, timestamp) is stored in `data/gofilecli.db`.
+
+---
+
+## Author
+
+Made by [AkiraOmran](https://github.com/Abdo-omran2206)
