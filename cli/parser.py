@@ -10,7 +10,7 @@ def create_parser():
     version_parser.set_defaults(func=handle_version)  # No action needed, version is handled by argparse
 
     upload_parser = subparsers.add_parser("upload", help="Upload a file directly from the command line")
-    upload_parser.add_argument("file_path", metavar="FILE_PATH", help="Path to the file to upload")
+    upload_parser.add_argument("file_path", nargs="+", metavar="FILE_PATH", help="Path to the file(s) or folder(s) to upload")
     upload_parser.add_argument("--no-save", action="store_true", help="Do not save upload data to the database")
     upload_parser.set_defaults(func=handle_upload)  # You would need to implement handle_upload in commands.py
 

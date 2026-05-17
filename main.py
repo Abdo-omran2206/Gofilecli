@@ -1,7 +1,7 @@
 from cli.parser import create_parser
 from lib.db import Database
 from lib.config import Config
-from utils.ui import Colors
+from utils.ui import Colors, clear
 from screens.account_menu import AccountMenu
 from screens.settings_menu import Settings
 from screens.upload_menu import UploadFile
@@ -10,19 +10,31 @@ from art import tprint
 import os
 from time import sleep
 
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+
+console = Console()
+
 # 1. Setup
 Config()
 db = Database()
 db.initDataBase()
 
-
 def GUI():
-    os.system('cls' if os.name == 'nt' else 'clear')
-    options = ["Upload File", "View History", "Account","Settings","Exit"]
+    clear()
     print(Colors.Cy)
     tprint("Gofile", font="slant")
+    
+    table = Table(show_header=False, box=None)
+    table.add_column("Number", style="bold cyan")
+    table.add_column("Option", style="bold white")
+    
+    options = ["Upload File(s)", "View History", "Account", "Settings", "Exit"]
     for i, option in enumerate(options, 1):
-        print(f"{Colors.Wh}{i}. {option}")
+        table.add_row(f"[{i}]", option)
+    
+    console.print(Panel(table, title="Main Menu", border_style="cyan", expand=False))
 
 def main():
     try:
@@ -39,13 +51,13 @@ def main():
             elif selector == "4":
                 Settings(db).show()
             elif selector == "5":
-                print(f"{Colors.Re}Exiting the program. Goodbye!")
+                console.print("[bold red]Exiting the program. Goodbye![/]")
                 break
             else:
-                print(f"{Colors.Re}Invalid option. Please select a valid number from the menu.")
+                console.print("[bold red]Invalid option. Please select a valid number from the menu.[/]")
                 sleep(2)
     except KeyboardInterrupt:
-        print(f"\n{Colors.Re}Interrupted by user. Exiting...")
+        console.print("\n[bold red]Interrupted by user. Exiting...[/]")
     finally:
         db.close()
 

@@ -8,6 +8,12 @@ from time import sleep
 import os
 from prompt_toolkit import prompt
 from prompt_toolkit.completion import PathCompleter
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+
+console = Console()
+
 class UploadFile:
     def __init__(self , db):
         self.db = db
@@ -106,10 +112,12 @@ class UploadFile:
         clear()
         print(Colors.Gr)
         tprint("Upload File")
-        print(f"{Colors.Ye}Note: Make sure to provide the correct file path. Example: C:\\Users\\Username\\Documents\\file.txt")
-        print(f"{Colors.Ye}to back to main menu, just press Enter without typing anything.")
-
-        print(f"{Colors.Ye}\nAccount Status: {Colors.Wh}{self.config.get_account_status()}")
+        console.print(Panel(
+            "[yellow]Note:[/] Make sure to provide the correct file path. Example: C:\\Users\\Username\\Documents\\file.txt\n"
+            "[yellow]To go back to the main menu, just press Enter without typing anything.[/]\n\n"
+            f"[yellow]Account Status:[/] [white]{self.config.get_account_status()}[/]",
+            title="Upload Instructions", border_style="green", expand=False
+        ))
 
     def save_uploaded_data_to_db(self,data,path):
         if data and "downloadPage" in data:
@@ -128,20 +136,24 @@ class UploadFile:
     def api_check(self):
         checkApi = self.gofile_client.checkApi()
         if not checkApi:
-            print(f"{Colors.Re}Gofile API is not reachable.")
-            input(f"{Colors.Ye}Press Enter to return to main menu...")
-            return
+            console.print("[bold red]Gofile API is not reachable.[/]")
+            input("Press Enter to return to main menu...")
+            return False
         return True
     
     def show_download_options(self, data):
-        options = ["Copy Download Link" , "Back to Main Menu"]
-        for i, option in enumerate(options, 1):
-            print(f"{i}. {option}")
+        table = Table(show_header=False, box=None)
+        table.add_column("Number", style="bold cyan")
+        table.add_column("Option", style="bold white")
+        table.add_row("[1]", "Copy Download Link")
+        table.add_row("[2]", "Back to Main Menu")
+        
+        console.print(Panel(table, title="Options", border_style="cyan", expand=False))
         selector = input("\n==> ")
 
         if selector == "1":
             copy_link(data['downloadPage'])
-            print(f"{Colors.Ye}Download link copied to clipboard.")
+            console.print("[bold yellow]Download link copied to clipboard.[/]")
             sleep(2)
             return
         else:

@@ -109,24 +109,24 @@ python main.py version
 
 ---
 
-#### `upload` — Upload a file or folder
+#### `upload` — Upload multiple files or folders
 
 ```bash
-python main.py upload <FILE_PATH> [--no-save]
+python main.py upload <FILE_PATH> [FILE_PATH ...] [--no-save]
 ```
 
 | Argument | Description |
 |---|---|
-| `FILE_PATH` | Path to a file **or** directory to upload |
-| `--no-save` | Skip saving the upload record to the local history database |
+| `FILE_PATH` | One or more space-separated paths to files **or** directories to upload |
+| `--no-save` | Skip saving the upload records to the local history database |
 
 **Examples:**
 ```bash
-# Upload a file
+# Upload a single file
 python main.py upload "C:\Users\Me\Documents\report.pdf"
 
-# Upload a folder (requires active account with API token)
-python main.py upload "C:\Users\Me\Projects\myapp"
+# Upload multiple files and folders at once
+python main.py upload "C:\Users\Me\photo.jpg" "C:\Users\Me\Documents\report.pdf" "C:\Users\Me\MyFolder"
 
 # Upload without saving to history
 python main.py upload "C:\Users\Me\photo.jpg" --no-save

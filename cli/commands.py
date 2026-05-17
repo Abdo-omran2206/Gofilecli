@@ -64,65 +64,68 @@ def handle_token(args):
 
 def handle_upload(args):
     upload_screen = UploadFile(db)
-    status_of_save_data_db = False
     
     console.print("\n")
-    upload_screen.api_check()
-    file_path = args.file_path
-    
-    if file_path.strip() == "":
-        error_msg = Text("No file path provided. Please provide a valid file path.", style="bold")
-        console.print(Panel(error_msg, title="⚠️  Warning", border_style="yellow"))
+    if not upload_screen.api_check():
         return
-    
-    path_type = upload_screen.Check_path(file_path)
-    
-    if path_type is None:
-        error_msg = Text("Invalid path. Please provide a valid file or directory path.", style="bold")
-        console.print(Panel(error_msg, title="❌ Error", border_style="red"))
-        return
-    
-    if path_type == "file":
-        data = upload_screen.gofile_client.upload_file(file_path)
-        if args.no_save:
-            status_of_save_data_db = False
-        else:
-            status_of_save_data_db = upload_screen.save_uploaded_data_core(data, file_path, "file")
-    elif path_type == "directory":
-        if upload_screen.Token is not None and upload_screen.config.get_account_status() == "active":
-            data = upload_screen.gofile_client.upload_folder(file_path)
+        
+    for file_path in args.file_path:
+        console.print(f"\n[bold magenta]Processing:[/] [white]{file_path}[/]")
+        status_of_save_data_db = False
+        
+        if file_path.strip() == "":
+            error_msg = Text("No file path provided. Please provide a valid file path.", style="bold")
+            console.print(Panel(error_msg, title="⚠️  Warning", border_style="yellow"))
+            continue
+        
+        path_type = upload_screen.Check_path(file_path)
+        
+        if path_type is None:
+            error_msg = Text(f"Invalid path. Please provide a valid file or directory path.", style="bold")
+            console.print(Panel(error_msg, title="❌ Error", border_style="red"))
+            continue
+        
+        if path_type == "file":
+            data = upload_screen.gofile_client.upload_file(file_path)
             if args.no_save:
                 status_of_save_data_db = False
             else:
-                status_of_save_data_db = upload_screen.save_uploaded_data_core(data, file_path, "directory")
+                status_of_save_data_db = upload_screen.save_uploaded_data_core(data, file_path, "file")
+        elif path_type == "directory":
+            if upload_screen.Token is not None and upload_screen.config.get_account_status() == "active":
+                data = upload_screen.gofile_client.upload_folder(file_path)
+                if args.no_save:
+                    status_of_save_data_db = False
+                else:
+                    status_of_save_data_db = upload_screen.save_uploaded_data_core(data, file_path, "directory")
+            else:
+                error_msg = Text("Directory upload requires an active account with a valid API token.", style="bold")
+                console.print(Panel(error_msg, title="❌ Error", border_style="red"))
+                continue
         else:
-            error_msg = Text("Directory upload requires an active account with a valid API token.", style="bold")
+            error_msg = Text("Unexpected error occurred while checking the path.", style="bold")
             console.print(Panel(error_msg, title="❌ Error", border_style="red"))
-            return
-    else:
-        error_msg = Text("Unexpected error occurred while checking the path.", style="bold")
-        console.print(Panel(error_msg, title="❌ Error", border_style="red"))
-        return
-    
-    # Status message
-    if status_of_save_data_db and upload_screen.auto_save.lower() == 'true':
-        status_msg = Text("✓ File uploaded and data saved to database successfully.", style="bold green")
-    else:        
-        status_msg = Text("✓ File uploaded successfully", style="bold yellow")
-    
-    console.print(Panel(status_msg, title="📤 Upload Status", border_style="cyan"))
-    
-    # Display upload details
-    console.print("\n")
-    if path_type == "directory":
-        console.print(f"[bold cyan]📁 Directory Name:[/] {data[0]['name']}")
-        console.print(f"[bold cyan]🔗 Download Link:[/] {data[0]['downloadPage']}")
-    else:
-        console.print(f"[bold cyan]📄 File Name:[/] {data['name']}")
-        console.print(f"[bold cyan]🔗 Download Link:[/] {data['downloadPage']}")
-    
-    console.print("\n")
-    upload_screen.show_download_options(data)
+            continue
+        
+        # Status message
+        if status_of_save_data_db and upload_screen.auto_save.lower() == 'true':
+            status_msg = Text("✓ File uploaded and data saved to database successfully.", style="bold green")
+        else:        
+            status_msg = Text("✓ File uploaded successfully", style="bold yellow")
+        
+        console.print(Panel(status_msg, title="📤 Upload Status", border_style="cyan"))
+        
+        # Display upload details
+        console.print("\n")
+        if path_type == "directory":
+            console.print(f"[bold cyan]📁 Directory Name:[/] {data[0]['name']}")
+            console.print(f"[bold cyan]🔗 Download Link:[/] {data[0]['downloadPage']}")
+        else:
+            console.print(f"[bold cyan]📄 File Name:[/] {data['name']}")
+            console.print(f"[bold cyan]🔗 Download Link:[/] {data['downloadPage']}")
+        
+        console.print("\n")
+        upload_screen.show_download_options(data)
 
 def handle_config(args):
     config = Config()
