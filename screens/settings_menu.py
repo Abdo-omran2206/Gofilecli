@@ -33,7 +33,6 @@ class Settings:
         elif selector == "2":
             auto_save_status = self.config.toggle_auto_save()
             if auto_save_status:
-                new_auto_save_value = self.config.get_auto_save()
                 print(f"{Colors.Gr}Auto Save History toggled successfully!")
             else:
                 print(f"{Colors.Re}Failed to toggle Auto Save History.")
